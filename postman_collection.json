@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "Smart Complaint Management API",
+    "description": "API collection for AI-Based Smart Complaint Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/signup",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Test User\",\"email\":\"test@example.com\",\"password\":\"test123\"}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"admin@example.com\",\"password\":\"admin123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["var json = pm.response.json();", "if(json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Complaints",
+      "item": [
+        {
+          "name": "Create Complaint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/complaints",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Test User\",\"email\":\"test@example.com\",\"title\":\"Water Leakage in Main Pipe\",\"description\":\"There is a major water leakage from the main pipeline near the school. Water is flowing continuously.\",\"category\":\"Water Supply\",\"location\":\"Sector 15, Ghaziabad\"}"
+            }
+          }
+        },
+        {
+          "name": "Get All Complaints",
+          "request": { "method": "GET", "url": "{{baseUrl}}/complaints?page=1&limit=10" }
+        },
+        {
+          "name": "Get Single Complaint",
+          "request": { "method": "GET", "url": "{{baseUrl}}/complaints/:id" }
+        },
+        {
+          "name": "Update Complaint Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/complaints/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"In Progress\"}" }
+          }
+        },
+        {
+          "name": "Delete Complaint",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/complaints/:id" }
+        },
+        {
+          "name": "Search by Location",
+          "request": { "method": "GET", "url": "{{baseUrl}}/complaints/search?location=Ghaziabad" }
+        },
+        {
+          "name": "Filter by Category",
+          "request": { "method": "GET", "url": "{{baseUrl}}/complaints/filter?category=Water Supply" }
+        },
+        {
+          "name": "Get Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/complaints/stats" }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Analyze Complaint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/analyze",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Water Pipeline Burst\",\"description\":\"A major pipeline burst near the market area causing flooding\",\"category\":\"Water Supply\",\"location\":\"Sector 15, Ghaziabad\"}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
