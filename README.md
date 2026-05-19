@@ -4,18 +4,18 @@ A full-stack web application built using the MERN stack that allows citizens to 
 
 ## Table of Contents
 
-1. Project Overview
-2. Tech Stack
-3. Project Structure
-4. Features
-5. Installation and Setup
-6. Environment Variables
-7. Running the Application
-8. API Endpoints
-9. Database Schema
-10. AI Integration
-11. Authentication and Security
-12. Deployment
+1. [Project Overview](#1-project-overview)
+2. [Tech Stack](#2-tech-stack)
+3. [Project Structure](#3-project-structure)
+4. [Features](#4-features)
+5. [Installation and Setup](#5-installation-and-setup)
+6. [Environment Variables](#6-environment-variables)
+7. [Running the Application](#7-running-the-application)
+8. [API Endpoints](#8-api-endpoints)
+9. [Database Schema](#9-database-schema)
+10. [AI Integration](#10-ai-integration)
+11. [Authentication and Security](#11-authentication-and-security)
+12. [Deployment](#12-deployment)
 
 ---
 
