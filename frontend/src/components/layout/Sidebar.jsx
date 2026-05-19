@@ -27,7 +27,7 @@ export default function Sidebar({ isOpen, onClose }) {
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Navigation</p>
       </div>
       {navItems.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === '/'} className={linkClass} onClick={onClose} id={`nav-${item.label.toLowerCase().replace(/\s/g, '-')}`}>
+        <NavLink key={item.to} to={item.to} end className={linkClass} onClick={onClose} id={`nav-${item.label.toLowerCase().replace(/\s/g, '-')}`}>
           <item.icon className="h-4 w-4" />
           {item.label}
         </NavLink>

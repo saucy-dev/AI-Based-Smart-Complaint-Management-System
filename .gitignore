@@ -6,3 +6,5 @@ build/
 *.log
 .vscode/
 DEPLOYMENT_GUIDE.md
+AI_Complaint_System_Report.docx
+generate-report.js

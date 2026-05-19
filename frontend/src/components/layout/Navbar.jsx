@@ -1,18 +1,49 @@
 /**
  * Navbar Component — Top navigation bar
- * Features: Logo, search, theme toggle, user menu
+ * Features: Logo, theme toggle, notifications dropdown, user menu
  */
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, Bell, LogOut, User, Shield } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Menu, Bell, LogOut, User, Shield, Clock, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
+import { useComplaints } from '../../hooks/useComplaints';
 import { Button } from '../ui/Button';
+import StatusBadge from '../complaints/StatusBadge';
 import ThemeToggle from '../common/ThemeToggle';
+import complaintService from '../../services/complaintService';
 
 export default function Navbar({ onMenuToggle }) {
   const { user, logout, isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const notifRef = useRef(null);
+  const userRef = useRef(null);
+
+  // Fetch recent complaints as notifications
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await complaintService.getAll({ limit: 5, sortBy: '-createdAt' });
+        setNotifications(res.data.data || []);
+      } catch {}
+    };
+    load();
+  }, []);
+
+  // Close dropdowns on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) setShowNotifications(false);
+      if (userRef.current && !userRef.current.contains(e.target)) setShowUserMenu(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const pendingCount = notifications.filter((n) => n.status === 'Pending').length;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-lg" id="navbar">
@@ -38,19 +69,77 @@ export default function Navbar({ onMenuToggle }) {
           <ThemeToggle />
 
           {/* Notifications */}
-          <Button variant="ghost" size="icon" className="relative" id="notifications-btn">
-            <Bell className="h-5 w-5" />
-            <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground flex items-center justify-center">
-              3
-            </span>
-          </Button>
+          <div className="relative" ref={notifRef}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false); }}
+              id="notifications-btn"
+            >
+              <Bell className="h-5 w-5" />
+              {pendingCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground flex items-center justify-center">
+                  {pendingCount}
+                </span>
+              )}
+            </Button>
+
+            <AnimatePresence>
+              {showNotifications && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 top-full mt-2 w-80 rounded-xl border bg-card shadow-lg overflow-hidden"
+                >
+                  <div className="px-4 py-3 border-b font-semibold text-sm flex items-center justify-between">
+                    <span>Notifications</span>
+                    {pendingCount > 0 && (
+                      <span className="text-xs bg-destructive/10 text-destructive px-2 py-0.5 rounded-full">
+                        {pendingCount} pending
+                      </span>
+                    )}
+                  </div>
+                  <div className="max-h-72 overflow-y-auto">
+                    {notifications.length > 0 ? notifications.map((n) => (
+                      <button
+                        key={n._id}
+                        className="w-full text-left px-4 py-3 hover:bg-accent transition-colors border-b last:border-0"
+                        onClick={() => { setShowNotifications(false); navigate(`/complaints/${n._id}`); }}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-medium truncate flex-1">{n.title}</p>
+                          <StatusBadge status={n.status} />
+                        </div>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{n.location}</span>
+                          <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(n.createdAt).toLocaleDateString()}</span>
+                        </div>
+                      </button>
+                    )) : (
+                      <div className="px-4 py-6 text-center text-sm text-muted-foreground">No notifications</div>
+                    )}
+                  </div>
+                  <Link
+                    to="/complaints"
+                    className="block px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-accent transition-colors border-t"
+                    onClick={() => setShowNotifications(false)}
+                  >
+                    View All Complaints →
+                  </Link>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* User Menu */}
-          <div className="relative">
+          <div className="relative" ref={userRef}>
             <Button
               variant="ghost"
               className="flex items-center gap-2 px-2"
-              onClick={() => setShowUserMenu(!showUserMenu)}
+              onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }}
               id="user-menu-btn"
             >
               <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
